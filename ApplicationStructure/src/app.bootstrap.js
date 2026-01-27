@@ -1,8 +1,8 @@
 import express from 'express'
-import { authRouter, userRouter } from './modules/index.js';
-import { PORT } from '../config/config.service.js';
-import { checkDBconnection } from './DB/database.connection.js';
-import { UserModel } from './DB/models/user.model.js';
+import { authRouter, commentRouter, postRouter, userRouter } from './modules/index.js';
+import { NODE_ENV, PORT } from '../config/config.service.js';
+import { checkDBconnection, sequelize } from './DB/database.connection.js';
+import './DB/models/index.js';
 
 async function bootstrap() {
     const app = express()
@@ -11,12 +11,17 @@ async function bootstrap() {
     app.get('/', (req, res) => res.send('Hello world!'));
 
     //module routing
-    app.use(authRouter)
-    app.use(userRouter)
+    app.use('/auth', authRouter)
+    app.use('/user', userRouter)
+    app.use('/posts', postRouter)
+    app.use('/comments', commentRouter)
+
+
 
     //DB
     await checkDBconnection()
-    await UserModel.sync()
+    await sequelize.sync({ alter: false, force: false })
+
     //invalid routing
     app.use('{/*dummy}', (req, res) => {
         return res.status(404).json({ message: "Invalid application routing" })
